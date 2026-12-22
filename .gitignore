@@ -1,0 +1,8 @@
+# Persönliche Daten gehören nie ins Repo
+meine-daten.json
+*meine-daten*.json
+habit-backup-*.json
+privat/
+.DS_Store
+Thumbs.db
+.claude/

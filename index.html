@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Habit-Journal</title>
+<meta name="description" content="Buntes Habit-Journal. Alle Daten bleiben auf deinem Gerät.">
+<meta name="theme-color" content="#E4E6FF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest-bunt.webmanifest">
+<link rel="apple-touch-icon" href="icons/bunt-180.png">
+<link rel="icon" href="icons/bunt-180.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/designs.css">
+<link rel="stylesheet" href="css/calm.css">
+</head>
+<body>
+<div id="app" class="stage">
+  <div class="bg" id="bg" aria-hidden="true"></div>
+  <div id="main"><div class="scroll" id="scroll"><main class="wrap" id="view"></main></div><div id="nav"></div></div>
+  <div id="sheet"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="tip" aria-hidden="true"></div>
+</div>
+<noscript>Bitte schalte JavaScript ein, damit das Journal funktioniert.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
