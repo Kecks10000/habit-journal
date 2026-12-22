@@ -16,6 +16,15 @@ const ua = navigator.userAgent, env = {
   app: navigator.standalone === true || matchMedia('(display-mode: standalone)').matches,
   share: !!navigator.canShare?.({ files: [new File(['{}'], 'a.json', { type: 'application/json' })] }),
 };
+// iOS-Fehler: Auf dem Home-Bildschirm fehlt der gemeldeten Höhe die Statusleiste, unten bliebe ein leerer Streifen.
+function fitScreen() {
+  if (!env.ios || !env.app || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.nodeName || '')) return; // Tastatur offen: nichts verschieben
+  const full = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height), gap = full - innerHeight, root = document.documentElement;
+  root.classList.toggle('vollbild', gap > 0 && gap <= 70); root.style.setProperty('--app-h', `${full}px`); // größere Lücken sind geteilte Fenster auf dem iPad
+  if (scrollY) scrollTo(0, 0);
+}
+fitScreen(); for (const ev of ['resize', 'pageshow', 'orientationchange']) addEventListener(ev, () => { fitScreen(); setTimeout(fitScreen, 350); });
+document.addEventListener('focusout', () => setTimeout(fitScreen, 150));
 let S = null, T = D.today(), saveFail = false, bgNow = '';
 const history = []; // Rückgängig-Stapel
 const newBrk = () => ({ id: null, type: 'ferien', from: T, to: T, label: '', err: '' });

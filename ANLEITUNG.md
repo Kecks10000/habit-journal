@@ -48,4 +48,4 @@ Unter **Mehr**, **Backup** sicherst du alles in eine Datei. Mach das regelmäßi
 
 ## Wenn sich an der App etwas ändert
 
-Lade die geänderten Dateien wieder in dasselbe Repo hoch. In `sw.js` muss dabei die Zahl in `habits-2` um eins steigen, sonst zeigt das iPhone weiter die alte Version. Die neue Version erscheint beim übernächsten Öffnen. Deine Daten bleiben dabei erhalten.
+Lade die geänderten Dateien wieder in dasselbe Repo hoch. In `sw.js` muss dabei die Zahl in `habits-3` um eins steigen, sonst zeigt das iPhone weiter die alte Version. Die neue Version erscheint beim übernächsten Öffnen. Deine Daten bleiben dabei erhalten.
