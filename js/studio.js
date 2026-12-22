@@ -64,5 +64,6 @@ export function settings(x) {
   const p = x.S.prefs;
   return `${top(x, 'Einstellungen', '', true)}${card('Töne', `${swt('pref', 'sound', p.sound, 'Töne beim Abhaken', 'Jedes Design klingt anders. Der Stummschalter am iPhone gilt auch hier.')}${p.sound ? `<div class="sld"><span id="s-vol">Lautstärke</span><output>${Math.round(p.volume * 100)} %</output><span></span><input type="range" min="0" max="100" step="5" data-in="vol" value="${Math.round(p.volume * 100)}" aria-labelledby="s-vol"></div><div class="cols"><button class="btn" data-act="testsound" data-v="on">Häkchen anhören</button><button class="btn" data-act="testsound" data-v="all">100 % anhören</button></div>` : ''}`)}
   ${card('Heute-Seite', [['streifen', 'Wochenleiste'], ['chips', 'Gestern, Heute, Datum'], ['hero', 'Fortschrittsbild'], ['journal', 'Journal'], ['auszeit', 'Auszeit'], ['level', 'Level']].map(([k, n]) => swt('hide', k, !p.hide.includes(k), n)).join(''))}
-  ${card('Feiern', swt('pref', 'confetti', p.confetti, 'Konfetti', 'Beim Abhaken und bei 100 %'))}`;
+  ${card('Feiern', swt('pref', 'confetti', p.confetti, 'Konfetti', 'Beim Abhaken und bei 100 %'))}
+  <p class="hint">Version ${x.version}, Anzeige ${innerWidth} × ${innerHeight} von ${screen.width} × ${screen.height}</p>`;
 }

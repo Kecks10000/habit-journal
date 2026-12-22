@@ -174,7 +174,7 @@ export function mehr(x) { const v = x.U.more; return v ? { design, habits: habit
 export function welcome(x) {
   return `<div class="welcome"><div class="card"><h1>Dein buntes Habit-Journal</h1><p>Hake Gewohnheiten ab, schreib dein Journal und such dir ein Design aus, das zu dir passt.</p>${x.env.ios && !x.env.app ? '<div class="ban bad"><p><b>Noch nicht hier importieren.</b> Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und öffne die App von dort. Sie hat dann ihren eigenen Speicher.</p></div><h2>Such dir vorher ein Icon aus</h2>' + iconPick(x) : ''}<label class="btn pri wide filebtn">Meine Daten importieren<input type="file" accept=".json,application/json" data-in="file"></label><button class="btn wide" data-act="fresh">Ohne Daten starten</button><p class="hint">Alles bleibt auf diesem Gerät. Es gibt kein Konto und keinen Server.</p></div></div>`;
 }
-export const nav = (cur) => `<nav class="nav" aria-label="Hauptmenü">${[['tag', 'Heute'], ['kal', 'Kalender'], ['jour', 'Journal'], ['ana', 'Analysen'], ['mehr', 'Mehr']].map(([k, t]) => `<button data-act="tab" data-v="${k}" ${k === cur ? 'aria-current="page"' : ''}>${ic(k)}<span>${t}</span></button>`).join('')}</nav>`;
+export const nav = (cur) => `<nav class="nav" aria-label="Hauptmenü">${[['tag', 'Heute'], ['kal', 'Kalender'], ['jour', 'Journal'], ['ana', 'Analysen'], ['mehr', 'Mehr']].map(([k, t]) => `<button data-act="tab" data-v="${k}" ${k === cur ? 'aria-current="page"' : ''}>${ic(k)}<span>${t}</span></button>`).join('')}<i class="ind"></i></nav>`;
 
 /* ---------- Dialoge ---------- */
 const EMO = '📚 ☀️ 🍬 💧 📱 💤 💼 🏃 🚫 🧊 😴 💪 🧘 🥗 🍎 🎸 🎨 ✍️ 🧹 🌱 🐕 🚴 🏊 🧠 🗣️ 💊 🦷 📵 💰 🙏 ❤️ ⭐'.split(' ');

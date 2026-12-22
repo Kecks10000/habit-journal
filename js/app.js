@@ -16,15 +16,15 @@ const ua = navigator.userAgent, env = {
   app: navigator.standalone === true || matchMedia('(display-mode: standalone)').matches,
   share: !!navigator.canShare?.({ files: [new File(['{}'], 'a.json', { type: 'application/json' })] }),
 };
-// iOS-Fehler: Auf dem Home-Bildschirm fehlt der gemeldeten Höhe die Statusleiste, unten bliebe ein leerer Streifen.
-function fitScreen() {
-  if (!env.ios || !env.app || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.nodeName || '')) return; // Tastatur offen: nichts verschieben
-  const full = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height), gap = full - innerHeight, root = document.documentElement;
-  root.classList.toggle('vollbild', gap > 0 && gap <= 70); root.style.setProperty('--app-h', `${full}px`); // größere Lücken sind geteilte Fenster auf dem iPad
-  if (scrollY) scrollTo(0, 0);
+const VERSION = 4;
+// iOS startet Apps vom Home-Bildschirm um die Statusleiste zu niedrig (WebKit 301108). Ist die Seite von Anfang an so hoch
+// wie der Bildschirm, korrigiert iOS das kurz danach selbst. Die Höhe muss deshalb dauerhaft gelten und darf nie zurückschalten.
+if (env.app && env.ios) {
+  const root = document.documentElement, iphone = /iPhone|iPod/.test(ua);
+  const fit = () => { if (iphone) root.style.setProperty('--voll', `${innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height)}px`); };
+  root.classList.add('homeapp'); fit(); addEventListener('resize', fit); addEventListener('pageshow', fit);
+  document.addEventListener('focusout', () => setTimeout(() => { if (scrollY) scrollTo(0, 0); }, 150));
 }
-fitScreen(); for (const ev of ['resize', 'pageshow', 'orientationchange']) addEventListener(ev, () => { fitScreen(); setTimeout(fitScreen, 350); });
-document.addEventListener('focusout', () => setTimeout(fitScreen, 150));
 let S = null, T = D.today(), saveFail = false, bgNow = '';
 const history = []; // Rückgängig-Stapel
 const newBrk = () => ({ id: null, type: 'ferien', from: T, to: T, label: '', err: '' });
@@ -54,7 +54,7 @@ function patch(a, b) {
   an.slice(bn.length).forEach((n) => n.remove());
 }
 const morph = (el, html) => { const t = document.createElement('template'); t.innerHTML = html; patch(el, t.content); };
-const ctx = () => ({ S, T, U, B: X.build(S, T), R: resolve(S.design), undo: history.length > 0, env, saveFail, icon: appIcon });
+const ctx = () => ({ S, T, U, B: X.build(S, T), R: resolve(S.design), undo: history.length > 0, env, saveFail, icon: appIcon, version: VERSION });
 let lastKey = '';
 function render() {
   const x = ctx(), r = x.R, a = stageAttrs(r);
@@ -67,10 +67,33 @@ function render() {
   const html = none ? V.welcome(x) : U.habit ? V.habit(x) : V[U.tab](x);
   morph(view, `<div data-k="${key}" class="page">${html}</div>`);
   if (key !== lastKey) { scroll.scrollTop = 0; lastKey = key; }
-  $('#nav').innerHTML === '' || none ? ($('#nav').innerHTML = none ? '' : V.nav(U.tab)) : morph($('#nav'), V.nav(U.tab));
+  $('#nav').innerHTML === '' || none ? ($('#nav').innerHTML = none ? '' : V.nav(U.tab)) : morph($('#nav'), V.nav(U.tab)); placeNav(r);
   morph($('#sheet'), V.sheet(x)); $('#main').inert = !!U.sheet;
   after(x);
 }
+/* ---------- Leiste unten: gleitende Markierung und Symbol-Animation je Design ---------- */
+let navAt = null;
+const still = (r) => r.anim === 'aus' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function placeNav(r) {
+  const box = $('#nav'), b = box.querySelector('[aria-current]'), ind = box.querySelector('.ind'); if (!b || !ind) { navAt = null; return; }
+  for (const [k, v] of [['--ix', b.offsetLeft], ['--iy', b.offsetTop], ['--iw', b.offsetWidth], ['--ih', b.offsetHeight]]) box.style.setProperty(k, `${v}px`);
+  const now = b.dataset.v, was = navAt; navAt = now;
+  if (was === null || was === now || still(r)) return;
+  if (!['mono', 'terminal', 'arcade', 'brutal'].includes(r.design)) ind.animate([{ scale: '1 1' }, { scale: '1.28 .78', offset: 0.35 }, { scale: '.94 1.06', offset: 0.72 }, { scale: '1 1' }], { duration: 460, easing: 'ease-out' });
+  popNav(r, b);
+}
+const POP = {
+  glass: [[{ scale: 1 }, { scale: 0.7 }, { scale: 1.28 }, { scale: 1 }], 480], bubble: [[{ translate: '0 0' }, { translate: '0 -15px', scale: '.9 1.14' }, { translate: '0 0', scale: '1.2 .8' }, { translate: '0 -4px' }, { translate: '0 0' }], 560],
+  waben: [[{ transform: 'perspective(200px) rotateY(0)' }, { transform: 'perspective(200px) rotateY(180deg)' }, { transform: 'perspective(200px) rotateY(360deg)' }], 520], arcade: [[{ translate: '0 0' }, { translate: '0 -9px' }, { translate: '0 -9px' }, { translate: '0 0' }], 280, 'steps(4)'],
+  papier: [[{ rotate: '0deg' }, { rotate: '-17deg' }, { rotate: '13deg' }, { rotate: '-6deg' }, { rotate: '0deg' }], 460], garten: [[{ scale: '1 .3', translate: '0 9px' }, { scale: '.9 1.25', translate: '0 -3px' }, { scale: '1 1', translate: '0 0' }], 520],
+  galaxie: [[{ rotate: '0deg', scale: 1 }, { rotate: '200deg', scale: 1.45 }, { rotate: '360deg', scale: 1 }], 620], brutal: [[{ translate: '0 -16px', scale: 1.25 }, { translate: '0 3px', scale: '1.2 .75' }, { translate: '0 0', scale: 1 }], 220],
+  pur: [[{ translate: '0 5px', opacity: 0.3 }, { translate: '0 0', opacity: 1 }], 280], mono: [[{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], 240, 'steps(2)'], raster: [[{ translate: '-14px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], 260],
+  graphit: [[{ scale: 1 }, { scale: 0.76 }, { scale: 1.1 }, { scale: 1 }], 340], kompakt: [[{ scale: 0.7 }, { scale: 1.12 }, { scale: 1 }], 260], terminal: [[{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], 260, 'steps(2)'],
+  tinte: [[{ translate: '0 6px', opacity: 0 }, { translate: '0 0', opacity: 1 }], 360], uhr: [[{ rotate: '0deg' }, { rotate: '380deg' }, { rotate: '352deg' }, { rotate: '360deg' }], 640], sport: [[{ translate: '-22px 0', opacity: 0.2 }, { translate: '5px 0', opacity: 1 }, { translate: '0 0' }], 280],
+};
+function popNav(r, b) { if (still(r)) return; const ico = b.querySelector('.ico'), el = ico && getComputedStyle(ico).display !== 'none' ? ico : b.querySelector('span'), [k, duration, easing = 'ease-out'] = POP[r.design] || POP.glass; el.animate(k, { duration, easing }); }
+addEventListener('resize', () => S && placeNav(resolve(S.design)));
+
 let scrolled = '';
 function after(x) {
   const t = $('#tabscroll'), h = $('#heat'), k = `${U.tab}${U.cal}${U.ana}${U.month}${JSON.stringify(S.prefs.range)}`;
@@ -92,7 +115,7 @@ function undo() {
 }
 let tt; function toast(msg, withUndo = false) {
   const el = $('#toast'); el.innerHTML = ''; const p = document.createElement('span'); p.textContent = msg; el.append(p);
-  if (withUndo) { const b = document.createElement('button'); b.dataset.act = withUndo === true ? 'undo' : withUndo; b.textContent = 'Rückgängig'; el.append(b); }
+  if (withUndo) { const b = document.createElement('button'); b.dataset.act = withUndo === true ? 'undo' : withUndo; b.textContent = withUndo === 'reload' ? 'Jetzt laden' : 'Rückgängig'; el.append(b); }
   el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), withUndo ? 6000 : 3500);
 }
 const day = (s, d) => (s.days[d] ??= {}), clean = (s, d) => { if (s.days[d] && !Object.keys(s.days[d]).length) delete s.days[d]; };
@@ -134,9 +157,9 @@ const revFile = () => new Promise((ok) => $('#rev').toBlob((b) => ok(new File([b
 
 /* ---------- Aktionen ---------- */
 const A = {
-  tab: ({ v }) => go({ tab: v, habit: null, from: null, more: null, sheet: null, ...(v === 'tag' ? { date: T } : v === 'kal' || v === 'mehr' ? { month: D.ym(T) } : {}) }),
+  tab: ({ v }, el) => { if (U.tab === v && el) popNav(resolve(S.design), el); go({ tab: v, habit: null, from: null, more: null, sheet: null, ...(v === 'tag' ? { date: T } : v === 'kal' || v === 'mehr' ? { month: D.ym(T) } : {}) }); },
   back: () => { if (U.tab === 'tag' && U.from) go({ ...U.from, from: null }); else if (U.habit) go({ habit: null }); else go({ more: null, draft: null }); },
-  undo,
+  undo, reload: () => location.reload(),
   day: ({ d }) => openDay(d),
   goto: ({ n }) => go({ tab: 'tag', habit: null, from: null, date: D.add(T, +n) }),
   step: ({ n }) => { const d = D.add(U.date, +n); if (d >= S.start && d <= T) go({ date: d }); },
@@ -266,7 +289,10 @@ render(); document.body.classList.add('ready');
 
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !location.search.includes('sw');
 if ('serviceWorker' in navigator && !local) {
-  const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Neue Version geladen. Sie ist beim nächsten Öffnen aktiv.'); });
+  const had = !!navigator.serviceWorker.controller; let seen = Date.now(), ready = false;
+  const busy = () => U.sheet || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.nodeName || '');
+  // Neue Version: kurz nach dem Öffnen sofort laden, sonst nachfragen. Beim Zurückkehren wird nach Updates geschaut.
+  const swap = () => { if (!busy() && Date.now() - seen < 25000) chain.then(() => location.reload()); else toast('Eine neue Version ist da.', 'reload'); };
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => document.addEventListener('visibilitychange', () => { if (document.hidden) return; seen = Date.now(); ready ? swap() : reg.update().catch(() => {}); })).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !ready) { ready = true; swap(); } });
 }
